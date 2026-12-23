@@ -28,10 +28,10 @@ Trained on ten districts, tested on four the model never saw: Patna, Pune, Raipu
 
 | Day ahead | Rootzone RMSE | Persistence | FAO-56 bucket | Linear |
 | --- | --- | --- | --- | --- |
-| 1 | 0.0174 | 0.0210 | 0.0291 | 0.0265 |
-| 3 | 0.0259 | 0.0426 | 0.0410 | 0.0348 |
-| 5 | 0.0312 | 0.0548 | 0.0501 | 0.0427 |
-| 7 | 0.0357 | 0.0631 | 0.0583 | 0.0501 |
+| 1 | 0.0174 | 0.0210 | 0.0279 | 0.0265 |
+| 3 | 0.0259 | 0.0426 | 0.0636 | 0.0348 |
+| 5 | 0.0312 | 0.0548 | 0.0931 | 0.0427 |
+| 7 | 0.0357 | 0.0631 | 0.1162 | 0.0500 |
 
 Error is volumetric water content (m³/m³). Persistence is "the soil stays as wet as it is today"; the FAO-56 bucket is a standard single-layer water balance. The model beats both at every horizon, and the margin widens with distance.
 
