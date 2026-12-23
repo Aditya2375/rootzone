@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rootzone — seven days of water, before you open the tap</title>
+<meta name="description" content="A seven-day root-zone soil moisture forecast for Indian districts, and the irrigation depth that keeps a field above its stress threshold." />
+<meta name="theme-color" content="#0e1410" />
+<link rel="stylesheet" href="./assets/fonts/fonts.css" />
+<link rel="stylesheet" href="./assets/site.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1410'/%3E%3Cpath d='M16 5c5 6 7 9 7 12a7 7 0 1 1-14 0c0-3 2-6 7-12z' fill='%2335c2a0'/%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#field">Skip to the field</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="#top">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3c5 6.4 7.4 9.8 7.4 12.6a7.4 7.4 0 0 1-14.8 0C6.6 12.8 9 9.4 14 3z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 18.5c2.2 1.4 5.8 1.4 8 0" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      <span>Rootzone</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#field">Field</a>
+      <a href="#validation">Validation</a>
+      <a href="#method">Method</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="kicker">Irrigation timing · 17 Indian districts · free weather, no keys</p>
+        <h1>Seven days of water,<br /><em>before</em> you open the tap.</h1>
+        <p class="lede">
+          Rootzone forecasts the water in the top layer of soil for the week ahead and tells you the day
+          and the millimetres of irrigation that keep the field above the threshold you set.
+          The forecast is a trained model, scored against the two things people use instead: assuming today holds,
+          and a textbook water balance.
+        </p>
+      </div>
+      <aside class="hero-side">
+        <div class="hero-spark">
+          <div class="spark-h">Observed · last 120 days · <span id="sparkSite">Ahmedabad</span></div>
+          <svg id="spark" viewBox="0 0 420 120" role="img" aria-label="Observed soil moisture over the last 120 days"></svg>
+          <div class="spark-f" id="sparkFoot"></div>
+        </div>
+        <div class="hero-facts">
+          <div><span>Training rows</span><b>100,590</b></div>
+          <div><span>Held-out districts</span><b>4</b></div>
+          <div><span>7-day RMSE</span><b>0.036 vs 0.063</b></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="field" class="panel-band">
+    <div class="wrap">
+      <div class="controls">
+        <label class="ctl">
+          <span>District</span>
+          <select id="site"></select>
+        </label>
+        <label class="ctl">
+          <span>Stress threshold <b id="thrVal">0.16</b> m³/m³</span>
+          <input type="range" id="thr" min="0.08" max="0.26" step="0.01" value="0.16" />
+        </label>
+        <button class="btn" id="run">Forecast the week</button>
+      </div>
+      <p class="status" id="status">Reading the last 30 days for this district…</p>
+
+      <div class="grid">
+        <div class="card gauge-card">
+          <h2 class="card-h">Today, top 7 cm</h2>
+          <div class="gauge">
+            <svg id="gauge" viewBox="0 0 200 142" role="img" aria-label="Current root-zone soil moisture"></svg>
+          </div>
+          <p class="card-note" id="nowNote"></p>
+        </div>
+
+        <div class="card chart-card">
+          <h2 class="card-h">Seven-day moisture, with the week's rain</h2>
+          <svg id="chart" viewBox="0 0 640 260" role="img" aria-label="Forecast soil moisture and rainfall for the next seven days"></svg>
+          <div class="legend">
+            <span><i class="sw line"></i>forecast moisture</span>
+            <span><i class="sw dash"></i>your threshold</span>
+            <span><i class="sw bar"></i>rain, mm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card advice-card">
+        <h2 class="card-h">What to do</h2>
+        <div id="advice" class="advice"></div>
+      </div>
+
+      <table class="week" id="week"></table>
+    </div>
+  </section>
+
+  <section id="validation" class="band">
+    <div class="wrap">
+      <p class="kicker">02 — Validation</p>
+      <h2 class="h2">Scored against what people actually do instead.</h2>
+      <p class="band-lede">
+        Trained on ten districts, tested on four it never saw: Patna, Pune, Raipur and Rajkot,
+        80,472 daily rows from 2019 to December 2026. Every number below is error in volumetric water content, lower is better.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h2 class="card-h">Error by day ahead</h2>
+          <table class="tbl" id="metrics"></table>
+        </div>
+        <div class="card">
+          <h2 class="card-h">Where the model wins</h2>
+          <svg id="bars" viewBox="0 0 360 260" role="img" aria-label="Model error against persistence at each horizon"></svg>
+          <p class="card-note">RMSE at each day ahead. Persistence is "the soil stays as wet as it is today".</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="band alt">
+    <div class="wrap">
+      <p class="kicker">03 — Method</p>
+      <h2 class="h2">What it reads, and what it will not pretend to know.</h2>
+      <div class="two">
+        <div>
+          <h3>The model</h3>
+          <p>
+            A gradient-boosted regressor per day ahead, trained on fourteen inputs: today's moisture at two depths,
+            today's rain, reference evapotranspiration and temperature, the rain and evaporation forecast over the
+            horizon, the moisture gradient between layers, days since meaningful rain, season, latitude and the horizon itself.
+          </p>
+          <p>
+            The browser re-implements the exported trees, so the forecast you see is the trained model's own output,
+            not a lookalike. Parity against the Python model is 1e-8 on held-out rows.
+          </p>
+          <h3>The advice</h3>
+          <p>
+            Irrigation depth is arithmetic, not a model: millimetres needed to lift the top 70 mm of soil from the
+            forecast value back to field capacity, reported only for the first day the forecast drops below your threshold.
+          </p>
+        </div>
+        <div>
+          <h3>Data</h3>
+          <p>
+            Open-Meteo ERA5-Land daily series: soil moisture at 0–7 cm and 7–28 cm, FAO-56 reference evapotranspiration,
+            precipitation and mean temperature, 2019 to December 2026. Seventeen districts across ten states. Ten were used
+            for training, four were held out for every number on this page, and three more are in the picker so a live
+            forecast can be run for them without touching the test set.
+          </p>
+          <h3>Limits</h3>
+          <ul class="limits">
+            <li>Topsoil only, 0–7 cm. This is not a root-zone water balance for a deep-rooted crop.</li>
+            <li>ERA5-Land is a ~9 km reanalysis grid, not a soil probe in your field.</li>
+            <li>No soil texture, no crop coefficient, no irrigation method. Your threshold stands in for all three.</li>
+            <li>The horizon features use forecast weather; in training those were observations, so live skill will be somewhat below the table.</li>
+            <li>It is a scheduling aid, not an irrigation order. Local advice and your own soil outrank it.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>Built by Aditya Kulkarni. Source on <a href="https://github.com/Aditya2375/rootzone">GitHub</a>, MIT licensed.</p>
+    <p class="mono">ERA5-Land · Open-Meteo · 7 days</p>
+  </div>
+</footer>
+
+<script src="./data/model.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>
